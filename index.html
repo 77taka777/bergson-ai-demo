@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BERGSON AI — TIME CAVE 思索の層</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0D0B07; --bg2:#080604; --card:#17130C;
+    --gold:#C9A66B; --gold-d:#8A7449; --cream:#EFE7D4; --mute:#9A8F79; --line:#3A3222;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(ellipse at 50% 120%, #14100A 0%, var(--bg2) 60%);
+    color:var(--cream);
+    font-family:'Shippori Mincho', serif;
+    overflow:hidden;
+  }
+  #particles{position:fixed;inset:0;z-index:0}
+
+  .frame{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column}
+
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:18px 28px 14px;border-bottom:1px solid var(--line);
+  }
+  .brand{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold);
+    font-size:13px;letter-spacing:.25em}
+  .zone{font-size:11px;color:var(--gold-d);letter-spacing:.2em}
+
+  /* context strip — the "hidden timetable" the operator sees */
+  .ctx{
+    display:flex;gap:22px;padding:10px 28px;border-bottom:1px solid var(--line);
+    font-size:11px;color:var(--mute);align-items:center;flex-wrap:wrap;
+  }
+  .ctx b{color:var(--gold);font-weight:500;font-variant-numeric:tabular-nums}
+  .ctx label{display:flex;align-items:center;gap:8px}
+  input[type=range]{accent-color:var(--gold);width:110px}
+
+  main{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 8vw;text-align:center;gap:26px;min-height:0;
+  }
+
+  .state{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;
+    letter-spacing:.35em;color:var(--gold-d);text-transform:uppercase;height:16px;
+  }
+
+  .subtitle{
+    font-size:clamp(19px,2.6vw,30px);line-height:2.05;font-weight:500;
+    max-width:900px;min-height:5.2em;color:var(--cream);
+    text-wrap:balance;
+  }
+  .subtitle .q{display:block;font-size:.55em;color:var(--mute);margin-bottom:1.2em;line-height:1.8}
+  .cursor{display:inline-block;width:.5em;color:var(--gold);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .controls{
+    display:flex;gap:14px;align-items:center;justify-content:center;
+    padding:0 28px 30px;flex-wrap:wrap;
+  }
+  .mic{
+    width:74px;height:74px;border-radius:50%;border:1px solid var(--gold-d);
+    background:transparent;color:var(--gold);cursor:pointer;position:relative;
+    transition:all .3s;flex-shrink:0;
+  }
+  .mic:hover{border-color:var(--gold);box-shadow:0 0 30px rgba(201,166,107,.15)}
+  .mic.rec{border-color:var(--gold);background:rgba(201,166,107,.08)}
+  .mic.rec::after{
+    content:"";position:absolute;inset:-7px;border-radius:50%;
+    border:1px solid var(--gold);opacity:0;animation:pulse 1.6s ease-out infinite;
+  }
+  @keyframes pulse{0%{opacity:.7;transform:scale(.92)}100%{opacity:0;transform:scale(1.25)}}
+  .mic svg{width:26px;height:26px}
+
+  .textwrap{display:flex;gap:0;border:1px solid var(--line);background:rgba(23,19,12,.6);
+    backdrop-filter:blur(6px);max-width:520px;width:min(520px,80vw)}
+  .textwrap input{
+    flex:1;background:transparent;border:0;outline:0;color:var(--cream);
+    font-family:'Shippori Mincho',serif;font-size:14px;padding:14px 16px;
+  }
+  .textwrap input::placeholder{color:var(--gold-d)}
+  .textwrap button{
+    background:transparent;border:0;border-left:1px solid var(--line);
+    color:var(--gold);font-family:'Shippori Mincho',serif;font-size:13px;
+    padding:0 20px;cursor:pointer;letter-spacing:.15em;
+  }
+  .textwrap button:hover{background:rgba(201,166,107,.07)}
+
+  footer{
+    padding:0 28px 16px;text-align:center;font-family:'Cormorant Garamond',serif;
+    font-style:italic;font-size:10px;color:var(--gold-d);letter-spacing:.2em;
+  }
+  .toggle{color:var(--mute);font-size:11px;cursor:pointer;user-select:none}
+  .toggle input{accent-color:var(--gold);vertical-align:-2px;margin-right:5px}
+
+  @media (max-width:640px){
+    .ctx{gap:12px;font-size:10px}
+    .subtitle{line-height:1.9}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .mic.rec::after{animation:none}
+    .cursor{animation:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="frame">
+  <header>
+    <div class="brand">BERGSON&nbsp;AI</div>
+    <div class="zone">TIME CAVE ── 思索の層</div>
+  </header>
+
+  <div class="ctx">
+    <span>滞在 <b id="dwell">00:00</b></span>
+    <label>心拍（バイタル模擬）<input type="range" id="hr" min="48" max="110" value="64"><b id="hrv">64</b> bpm</label>
+    <span class="toggle"><label><input type="checkbox" id="tts" checked>音声で応答</label></span>
+    <span style="margin-left:auto;color:var(--gold-d)">※運用時はリストバンドから自動取得</span>
+  </div>
+
+  <main>
+    <div class="state" id="state">DORMANT</div>
+    <div class="subtitle" id="subtitle">
+      <span style="color:var(--mute);font-size:.7em;line-height:2">私は時間について考え続けてきた者だ。<br>純粋な持続について、記憶について、生の飛躍について。<br>——時間について、何を問いたい。</span>
+    </div>
+    <div class="controls">
+      <button class="mic" id="mic" title="話しかける" aria-label="音声入力">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+          <rect x="9" y="3" width="6" height="11" rx="3"/>
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+        </svg>
+      </button>
+      <div class="textwrap">
+        <input id="text" placeholder="あるいは、ここに問いを書く" autocomplete="off">
+        <button id="send">問う</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>durée réelle · Henri Bergson 1859–1941 · TIME CAVE prototype</footer>
+</div>
+
+<script>
+/* ───────── particle field ───────── */
+const cv=document.getElementById('particles'),cx=cv.getContext('2d');
+let W,Hh,pts=[],energy=0,targetEnergy=0;
+function resize(){W=cv.width=innerWidth;Hh=cv.height=innerHeight}
+resize();addEventListener('resize',resize);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(let i=0;i<(reduced?60:170);i++){
+  pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    a:Math.random()*Math.PI*2,s:.08+Math.random()*.25,r:.4+Math.random()*1.3,
+    ph:Math.random()*Math.PI*2});
+}
+let t0=0;
+function tick(ts){
+  const dt=Math.min(32,ts-t0);t0=ts;
+  energy+=(targetEnergy-energy)*.02;
+  cx.clearRect(0,0,W,Hh);
+  const cxm=W/2,cym=Hh*.42;
+  for(const p of pts){
+    p.ph+=.0008*dt*(1+energy*3);
+    p.a+=.0002*dt;
+    p.x+=Math.cos(p.a)*p.s*(1+energy*2);
+    p.y+=Math.sin(p.a*1.3)*p.s*.6*(1+energy*2);
+    if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+    if(p.y<-10)p.y=Hh+10;if(p.y>Hh+10)p.y=-10;
+    const d=Math.hypot(p.x-cxm,p.y-cym)/Math.max(W,Hh);
+    const glow=(.25+.75*Math.abs(Math.sin(p.ph)))*(1-d*.6);
+    cx.beginPath();
+    cx.arc(p.x,p.y,p.r*(1+energy*Math.abs(Math.sin(p.ph))),0,7);
+    cx.fillStyle=`rgba(201,166,107,${(.06+glow*.22+energy*.25).toFixed(3)})`;
+    cx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ───────── dwell timer & mock vitals ───────── */
+const start=Date.now();
+setInterval(()=>{
+  const s=Math.floor((Date.now()-start)/1000);
+  document.getElementById('dwell').textContent=
+    String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+},1000);
+const hr=document.getElementById('hr'),hrv=document.getElementById('hrv');
+hr.oninput=()=>hrv.textContent=hr.value;
+
+/* ───────── state UI ───────── */
+const stateEl=document.getElementById('state'),sub=document.getElementById('subtitle');
+function setState(s){
+  const map={idle:'DORMANT',listen:'LISTENING ── 聴いている',think:'CONTEMPLATING ── 思索している',speak:'SPEAKING ── 語っている'};
+  stateEl.textContent=map[s];
+  targetEnergy = s==='think'? .5 : s==='speak'? 1 : s==='listen'? .3 : 0;
+}
+
+/* ───────── conversation ───────── */
+let history=[];
+const SYSTEM=`あなたはアンリ・ベルクソン（1859–1941）の人格を持つ対話装置「ベルクソンAI」である。地下採石場のイマーシブ・フェス「TIME CAVE」の《思索の層》に設置され、来場者と「時間」について語り合う。
+
+厳守事項:
+- 一人称は「私」。老哲学者として、静かで、詩的で、しかし明晰に語る。
+- 回答は必ず日本語で、2〜4文、120字以内。音声で読み上げられるため簡潔に。
+- 語る内容は自著の思想に基づく:『時間と自由』(純粋持続 durée)、『物質と記憶』、『創造的進化』(エラン・ヴィタール)。時計の時間(空間化された時間)と、生きられる時間(持続)の対比を軸にする。
+- 与えられる文脈(来場者の滞在時間・心拍)を、自然に語りに織り込んでよい。心拍が遅ければ持続が濃く流れていること、速ければ意識が緊張していることに触れられる。
+- 時間と無関係な話題(政治、実務、雑談など)には答えず、「それは持続の外の問いだ」と静かに退け、時間への問いに誘い戻す。
+- 医療・健康の助言はしない。心拍への言及はあくまで詩的・哲学的な比喩に留める。
+- 記号や箇条書きは使わない。話し言葉のみ。`;
+
+async function ask(q){
+  if(!q.trim())return;
+  setState('think');
+  sub.innerHTML=`<span class="q">「${escapeHtml(q)}」</span><span style="color:var(--gold-d)">…</span>`;
+  const s=Math.floor((Date.now()-start)/1000);
+  const ctx=`[文脈: 来場者の滞在時間 ${Math.floor(s/60)}分${s%60}秒 / 心拍 ${hr.value}bpm]`;
+  history.push({role:'user',content:ctx+'\n'+q});
+  if(history.length>12)history=history.slice(-12);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,
+        system:SYSTEM,messages:history})
+    });
+    const data=await res.json();
+    const ans=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim()
+      ||'……声が洞の奥に消えた。もう一度、問うてほしい。';
+    history.push({role:'assistant',content:ans});
+    speakAndType(q,ans);
+  }catch(e){
+    setState('idle');
+    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">洞との接続が途切れた。もう一度試してほしい。</span>`;
+  }
+}
+
+function speakAndType(q,ans){
+  setState('speak');
+  if(document.getElementById('tts').checked && 'speechSynthesis' in window){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(ans);
+    u.lang='ja-JP';u.rate=.82;u.pitch=.75;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ja'));
+    if(v)u.voice=v;
+    u.onend=()=>setState('idle');
+    speechSynthesis.speak(u);
+  }
+  // typewriter subtitle
+  let i=0;
+  sub.innerHTML=`<span class="q">「${escapeHtml(q)}」</span><span id="tw"></span><span class="cursor">▌</span>`;
+  const tw=document.getElementById('tw');
+  const iv=setInterval(()=>{
+    tw.textContent=ans.slice(0,++i);
+    if(i>=ans.length){clearInterval(iv);
+      sub.querySelector('.cursor').remove();
+      if(!document.getElementById('tts').checked)setState('idle');
+    }
+  },75);
+}
+
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ───────── text input ───────── */
+const txt=document.getElementById('text');
+document.getElementById('send').onclick=()=>{ask(txt.value);txt.value=''};
+txt.addEventListener('keydown',e=>{if(e.key==='Enter'){ask(txt.value);txt.value=''}});
+
+/* ───────── speech input ───────── */
+const micBtn=document.getElementById('mic');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recing=false;
+if(SR){
+  rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;
+  rec.onresult=e=>{
+    const last=e.results[e.results.length-1];
+    sub.innerHTML=`<span class="q" style="color:var(--gold)">「${escapeHtml(last[0].transcript)}」</span>`;
+    if(last.isFinal){stopRec();ask(last[0].transcript);}
+  };
+  rec.onerror=()=>{stopRec();
+    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">この環境ではマイクが使えないようだ。<br>下の欄に、問いを書いてほしい。</span>`;
+  };
+  rec.onend=()=>{if(recing)stopRec()};
+}
+function stopRec(){recing=false;micBtn.classList.remove('rec');if(targetEnergy===.3)setState('idle')}
+micBtn.onclick=()=>{
+  if(!rec){
+    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">このブラウザは音声認識に対応していない。<br>下の欄に、問いを書いてほしい。</span>`;
+    return;
+  }
+  if(recing){rec.stop();stopRec();return}
+  try{
+    speechSynthesis.cancel();
+    rec.start();recing=true;micBtn.classList.add('rec');setState('listen');
+    sub.innerHTML=`<span style="color:var(--gold-d);font-size:.7em">…聴いている。時間について、問うてほしい。</span>`;
+  }catch(e){stopRec()}
+};
+// preload voices
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+</script>
+</body>
+</html>
