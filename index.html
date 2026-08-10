@@ -241,15 +241,7 @@ async function ask(q){
 
 function speakAndType(q,ans){
   setState('speak');
-  if(document.getElementById('tts').checked && 'speechSynthesis' in window){
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(ans);
-    u.lang='ja-JP';u.rate=.82;u.pitch=.75;
-    const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ja'));
-    if(v)u.voice=v;
-    u.onend=()=>setState('idle');
-    speechSynthesis.speak(u);
-  }
+  if(document.getElementById('tts').checked)playVoice(ans);
   // typewriter subtitle
   let i=0;
   sub.innerHTML=`<span class="q">「${escapeHtml(q)}」</span><span id="tw"></span><span class="cursor">▌</span>`;
@@ -261,6 +253,26 @@ function speakAndType(q,ans){
       if(!document.getElementById('tts').checked)setState('idle');
     }
   },75);
+}
+
+let voiceUrl=null;
+const voicePlayer=new Audio();
+voicePlayer.onended=()=>setState('idle');
+async function playVoice(text){
+  try{
+    const res=await fetch('/api/tts',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text})
+    });
+    if(!res.ok)throw new Error();
+    const audio=await res.blob();
+    if(voiceUrl)URL.revokeObjectURL(voiceUrl);
+    voiceUrl=URL.createObjectURL(audio);
+    voicePlayer.pause();voicePlayer.src=voiceUrl;
+    await voicePlayer.play();
+  }catch(e){
+    setState('idle');
+  }
 }
 
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -299,8 +311,6 @@ micBtn.onclick=()=>{
     sub.innerHTML=`<span style="color:var(--gold-d);font-size:.7em">…聴いている。時間について、問うてほしい。</span>`;
   }catch(e){stopRec()}
 };
-// preload voices
-if('speechSynthesis' in window)speechSynthesis.getVoices();
 </script>
 </body>
 </html>
