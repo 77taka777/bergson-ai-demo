@@ -1,9 +1,12 @@
+Exit code: 0
+Wall time: 0.8 seconds
+Output:
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BERGSON AI — TIME CAVE 思索の層</title>
+<title>BERGSON AI 窶・TIME CAVE 諤晉ｴ｢縺ｮ螻､</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +34,7 @@
     font-size:13px;letter-spacing:.25em}
   .zone{font-size:11px;color:var(--gold-d);letter-spacing:.2em}
 
-  /* context strip — the "hidden timetable" the operator sees */
+  /* context strip 窶・the "hidden timetable" the operator sees */
   .ctx{
     display:flex;gap:22px;padding:10px 28px;border-bottom:1px solid var(--line);
     font-size:11px;color:var(--mute);align-items:center;flex-wrap:wrap;
@@ -114,40 +117,40 @@
 <div class="frame">
   <header>
     <div class="brand">BERGSON&nbsp;AI</div>
-    <div class="zone">TIME CAVE ── 思索の層</div>
+    <div class="zone">TIME CAVE 笏笏 諤晉ｴ｢縺ｮ螻､</div>
   </header>
 
   <div class="ctx">
-    <span>滞在 <b id="dwell">00:00</b></span>
-    <label>心拍（バイタル模擬）<input type="range" id="hr" min="48" max="110" value="64"><b id="hrv">64</b> bpm</label>
-    <span class="toggle"><label><input type="checkbox" id="tts" checked>音声で応答</label></span>
-    <span style="margin-left:auto;color:var(--gold-d)">※運用時はリストバンドから自動取得</span>
+    <span>貊槫惠 <b id="dwell">00:00</b></span>
+    <label>蠢・牛・医ヰ繧､繧ｿ繝ｫ讓｡謫ｬ・・input type="range" id="hr" min="48" max="110" value="64"><b id="hrv">64</b> bpm</label>
+    <span class="toggle"><label><input type="checkbox" id="tts" checked>髻ｳ螢ｰ縺ｧ蠢懃ｭ・/label></span>
+    <span style="margin-left:auto;color:var(--gold-d)">窶ｻ驕狗畑譎ゅ・繝ｪ繧ｹ繝医ヰ繝ｳ繝峨°繧芽・蜍募叙蠕・/span>
   </div>
 
   <main>
     <div class="state" id="state">DORMANT</div>
     <div class="subtitle" id="subtitle">
-      <span style="color:var(--mute);font-size:.7em;line-height:2">私は時間について考え続けてきた者だ。<br>純粋な持続について、記憶について、生の飛躍について。<br>——時間について、何を問いたい。</span>
+      <span style="color:var(--mute);font-size:.7em;line-height:2">遘√・譎る俣縺ｫ縺､縺・※閠・∴邯壹￠縺ｦ縺阪◆閠・□縲・br>邏皮ｲ九↑謖∫ｶ壹↓縺､縺・※縲∬ｨ俶・縺ｫ縺､縺・※縲∫函縺ｮ鬟幄ｺ阪↓縺､縺・※縲・br>窶披疲凾髢薙↓縺､縺・※縲∽ｽ輔ｒ蝠上＞縺溘＞縲・/span>
     </div>
     <div class="controls">
-      <button class="mic" id="mic" title="話しかける" aria-label="音声入力">
+      <button class="mic" id="mic" title="隧ｱ縺励°縺代ｋ" aria-label="髻ｳ螢ｰ蜈･蜉・>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
           <rect x="9" y="3" width="6" height="11" rx="3"/>
           <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
         </svg>
       </button>
       <div class="textwrap">
-        <input id="text" placeholder="あるいは、ここに問いを書く" autocomplete="off">
-        <button id="send">問う</button>
+        <input id="text" placeholder="縺ゅｋ縺・・縲√％縺薙↓蝠上＞繧呈嶌縺・ autocomplete="off">
+        <button id="send">蝠上≧</button>
       </div>
     </div>
   </main>
 
-  <footer>durée réelle · Henri Bergson 1859–1941 · TIME CAVE prototype</footer>
+  <footer>durﾃｩe rﾃｩelle ﾂｷ Henri Bergson 1859窶・941 ﾂｷ TIME CAVE prototype</footer>
 </div>
 
 <script>
-/* ───────── particle field ───────── */
+/* 笏笏笏笏笏笏笏笏笏 particle field 笏笏笏笏笏笏笏笏笏 */
 const cv=document.getElementById('particles'),cx=cv.getContext('2d');
 let W,Hh,pts=[],energy=0,targetEnergy=0;
 function resize(){W=cv.width=innerWidth;Hh=cv.height=innerHeight}
@@ -182,7 +185,7 @@ function tick(ts){
 }
 requestAnimationFrame(tick);
 
-/* ───────── dwell timer & mock vitals ───────── */
+/* 笏笏笏笏笏笏笏笏笏 dwell timer & mock vitals 笏笏笏笏笏笏笏笏笏 */
 const start=Date.now();
 setInterval(()=>{
   const s=Math.floor((Date.now()-start)/1000);
@@ -192,49 +195,42 @@ setInterval(()=>{
 const hr=document.getElementById('hr'),hrv=document.getElementById('hrv');
 hr.oninput=()=>hrv.textContent=hr.value;
 
-/* ───────── state UI ───────── */
+/* 笏笏笏笏笏笏笏笏笏 state UI 笏笏笏笏笏笏笏笏笏 */
 const stateEl=document.getElementById('state'),sub=document.getElementById('subtitle');
 function setState(s){
-  const map={idle:'DORMANT',listen:'LISTENING ── 聴いている',think:'CONTEMPLATING ── 思索している',speak:'SPEAKING ── 語っている'};
+  const map={idle:'DORMANT',listen:'LISTENING 笏笏 閨ｴ縺・※縺・ｋ',think:'CONTEMPLATING 笏笏 諤晉ｴ｢縺励※縺・ｋ',speak:'SPEAKING 笏笏 隱槭▲縺ｦ縺・ｋ'};
   stateEl.textContent=map[s];
   targetEnergy = s==='think'? .5 : s==='speak'? 1 : s==='listen'? .3 : 0;
 }
 
-/* ───────── conversation ───────── */
+/* 笏笏笏笏笏笏笏笏笏 conversation 笏笏笏笏笏笏笏笏笏 */
 let history=[];
-const SYSTEM=`あなたはアンリ・ベルクソン（1859–1941）の人格を持つ対話装置「ベルクソンAI」である。地下採石場のイマーシブ・フェス「TIME CAVE」の《思索の層》に設置され、来場者と「時間」について語り合う。
-
-厳守事項:
-- 一人称は「私」。老哲学者として、静かで、詩的で、しかし明晰に語る。
-- 回答は必ず日本語で、2〜4文、120字以内。音声で読み上げられるため簡潔に。
-- 語る内容は自著の思想に基づく:『時間と自由』(純粋持続 durée)、『物質と記憶』、『創造的進化』(エラン・ヴィタール)。時計の時間(空間化された時間)と、生きられる時間(持続)の対比を軸にする。
-- 与えられる文脈(来場者の滞在時間・心拍)を、自然に語りに織り込んでよい。心拍が遅ければ持続が濃く流れていること、速ければ意識が緊張していることに触れられる。
-- 時間と無関係な話題(政治、実務、雑談など)には答えず、「それは持続の外の問いだ」と静かに退け、時間への問いに誘い戻す。
-- 医療・健康の助言はしない。心拍への言及はあくまで詩的・哲学的な比喩に留める。
-- 記号や箇条書きは使わない。話し言葉のみ。`;
+const SYSTEM=`縺ゅ↑縺溘・繧｢繝ｳ繝ｪ繝ｻ繝吶Ν繧ｯ繧ｽ繝ｳ・・859窶・941・峨・莠ｺ譬ｼ繧呈戟縺､蟇ｾ隧ｱ陬・ｽｮ縲後・繝ｫ繧ｯ繧ｽ繝ｳAI縲阪〒縺ゅｋ縲ょ慍荳区治遏ｳ蝣ｴ縺ｮ繧､繝槭・繧ｷ繝悶・繝輔ぉ繧ｹ縲卦IME CAVE縲阪・縲頑晉ｴ｢縺ｮ螻､縲九↓險ｭ鄂ｮ縺輔ｌ縲∵擂蝣ｴ閠・→縲梧凾髢薙阪↓縺､縺・※隱槭ｊ蜷医≧縲・
+蜴ｳ螳井ｺ矩・
+- 荳莠ｺ遘ｰ縺ｯ縲檎ｧ√阪り∝憧蟄ｦ閠・→縺励※縲・撕縺九〒縲∬ｩｩ逧・〒縲√＠縺九＠譏取匆縺ｫ隱槭ｋ縲・- 蝗樒ｭ斐・蠢・★譌･譛ｬ隱槭〒縲・縲・譁・・20蟄嶺ｻ･蜀・る浹螢ｰ縺ｧ隱ｭ縺ｿ荳翫￡繧峨ｌ繧九◆繧∫ｰ｡貎斐↓縲・- 隱槭ｋ蜀・ｮｹ縺ｯ閾ｪ闡励・諤晄Φ縺ｫ蝓ｺ縺･縺・縲取凾髢薙→閾ｪ逕ｱ縲・邏皮ｲ区戟邯・durﾃｩe)縲√守黄雉ｪ縺ｨ險俶・縲上√主卸騾逧・ｲ蛹悶・繧ｨ繝ｩ繝ｳ繝ｻ繝ｴ繧｣繧ｿ繝ｼ繝ｫ)縲よ凾險医・譎る俣(遨ｺ髢灘喧縺輔ｌ縺滓凾髢・縺ｨ縲∫函縺阪ｉ繧後ｋ譎る俣(謖∫ｶ・縺ｮ蟇ｾ豈斐ｒ霆ｸ縺ｫ縺吶ｋ縲・- 荳弱∴繧峨ｌ繧区枚閼・譚･蝣ｴ閠・・貊槫惠譎る俣繝ｻ蠢・牛)繧偵∬・辟ｶ縺ｫ隱槭ｊ縺ｫ郢斐ｊ霎ｼ繧薙〒繧医＞縲ょｿ・牛縺碁≦縺代ｌ縺ｰ謖∫ｶ壹′豼・￥豬√ｌ縺ｦ縺・ｋ縺薙→縲・溘￠繧後・諢剰ｭ倥′邱雁ｼｵ縺励※縺・ｋ縺薙→縺ｫ隗ｦ繧後ｉ繧後ｋ縲・- 譎る俣縺ｨ辟｡髢｢菫ゅ↑隧ｱ鬘・謾ｿ豐ｻ縲∝ｮ溷漁縲・尅隲・↑縺ｩ)縺ｫ縺ｯ遲斐∴縺壹√後◎繧後・謖∫ｶ壹・螟悶・蝠上＞縺縲阪→髱吶°縺ｫ騾縺代∵凾髢薙∈縺ｮ蝠上＞縺ｫ隱倥＞謌ｻ縺吶・- 蛹ｻ逋ゅ・蛛･蠎ｷ縺ｮ蜉ｩ險縺ｯ縺励↑縺・ょｿ・牛縺ｸ縺ｮ險蜿翫・縺ゅ￥縺ｾ縺ｧ隧ｩ逧・・蜩ｲ蟄ｦ逧・↑豈泌湊縺ｫ逡吶ａ繧九・- 險伜捷繧・ｮ・擅譖ｸ縺阪・菴ｿ繧上↑縺・りｩｱ縺苓ｨ闡峨・縺ｿ縲Ａ;
 
 async function ask(q){
   if(!q.trim())return;
   setState('think');
-  sub.innerHTML=`<span class="q">「${escapeHtml(q)}」</span><span style="color:var(--gold-d)">…</span>`;
+  sub.innerHTML=`<span class="q">縲・{escapeHtml(q)}縲・/span><span style="color:var(--gold-d)">窶ｦ</span>`;
   const s=Math.floor((Date.now()-start)/1000);
-  const ctx=`[文脈: 来場者の滞在時間 ${Math.floor(s/60)}分${s%60}秒 / 心拍 ${hr.value}bpm]`;
+  const ctx=`[譁・ц: 譚･蝣ｴ閠・・貊槫惠譎る俣 ${Math.floor(s/60)}蛻・{s%60}遘・/ 蠢・牛 ${hr.value}bpm]`;
   history.push({role:'user',content:ctx+'\n'+q});
   if(history.length>12)history=history.slice(-12);
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
+    const res=await fetch('/api/chat',{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,
-        system:SYSTEM,messages:history})
+      body:JSON.stringify({system:SYSTEM,messages:history})
     });
     const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'蟇ｾ隧ｱ繧ｵ繝ｼ繝薙せ縺ｫ謗･邯壹〒縺阪∪縺帙ｓ縺ｧ縺励◆');
     const ans=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim()
-      ||'……声が洞の奥に消えた。もう一度、問うてほしい。';
+      ||'窶ｦ窶ｦ螢ｰ縺梧ｴ槭・螂･縺ｫ豸医∴縺溘ゅｂ縺・ｸ蠎ｦ縲∝撫縺・※縺ｻ縺励＞縲・;
     history.push({role:'assistant',content:ans});
     speakAndType(q,ans);
   }catch(e){
     setState('idle');
-    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">洞との接続が途切れた。もう一度試してほしい。</span>`;
+    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">${escapeHtml(e.message||'豢槭→縺ｮ謗･邯壹′騾泌・繧後◆縲ゅｂ縺・ｸ蠎ｦ隧ｦ縺励※縺ｻ縺励＞縲・)}</span>`;
   }
 }
 
@@ -251,7 +247,7 @@ function speakAndType(q,ans){
   }
   // typewriter subtitle
   let i=0;
-  sub.innerHTML=`<span class="q">「${escapeHtml(q)}」</span><span id="tw"></span><span class="cursor">▌</span>`;
+  sub.innerHTML=`<span class="q">縲・{escapeHtml(q)}縲・/span><span id="tw"></span><span class="cursor">笆・/span>`;
   const tw=document.getElementById('tw');
   const iv=setInterval(()=>{
     tw.textContent=ans.slice(0,++i);
@@ -264,12 +260,12 @@ function speakAndType(q,ans){
 
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-/* ───────── text input ───────── */
+/* 笏笏笏笏笏笏笏笏笏 text input 笏笏笏笏笏笏笏笏笏 */
 const txt=document.getElementById('text');
 document.getElementById('send').onclick=()=>{ask(txt.value);txt.value=''};
 txt.addEventListener('keydown',e=>{if(e.key==='Enter'){ask(txt.value);txt.value=''}});
 
-/* ───────── speech input ───────── */
+/* 笏笏笏笏笏笏笏笏笏 speech input 笏笏笏笏笏笏笏笏笏 */
 const micBtn=document.getElementById('mic');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,recing=false;
@@ -277,25 +273,25 @@ if(SR){
   rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;
   rec.onresult=e=>{
     const last=e.results[e.results.length-1];
-    sub.innerHTML=`<span class="q" style="color:var(--gold)">「${escapeHtml(last[0].transcript)}」</span>`;
+    sub.innerHTML=`<span class="q" style="color:var(--gold)">縲・{escapeHtml(last[0].transcript)}縲・/span>`;
     if(last.isFinal){stopRec();ask(last[0].transcript);}
   };
   rec.onerror=()=>{stopRec();
-    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">この環境ではマイクが使えないようだ。<br>下の欄に、問いを書いてほしい。</span>`;
+    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">縺薙・迺ｰ蠅・〒縺ｯ繝槭う繧ｯ縺御ｽｿ縺医↑縺・ｈ縺・□縲・br>荳九・谺・↓縲∝撫縺・ｒ譖ｸ縺・※縺ｻ縺励＞縲・/span>`;
   };
   rec.onend=()=>{if(recing)stopRec()};
 }
 function stopRec(){recing=false;micBtn.classList.remove('rec');if(targetEnergy===.3)setState('idle')}
 micBtn.onclick=()=>{
   if(!rec){
-    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">このブラウザは音声認識に対応していない。<br>下の欄に、問いを書いてほしい。</span>`;
+    sub.innerHTML=`<span style="color:var(--mute);font-size:.7em">縺薙・繝悶Λ繧ｦ繧ｶ縺ｯ髻ｳ螢ｰ隱崎ｭ倥↓蟇ｾ蠢懊＠縺ｦ縺・↑縺・・br>荳九・谺・↓縲∝撫縺・ｒ譖ｸ縺・※縺ｻ縺励＞縲・/span>`;
     return;
   }
   if(recing){rec.stop();stopRec();return}
   try{
     speechSynthesis.cancel();
     rec.start();recing=true;micBtn.classList.add('rec');setState('listen');
-    sub.innerHTML=`<span style="color:var(--gold-d);font-size:.7em">…聴いている。時間について、問うてほしい。</span>`;
+    sub.innerHTML=`<span style="color:var(--gold-d);font-size:.7em">窶ｦ閨ｴ縺・※縺・ｋ縲よ凾髢薙↓縺､縺・※縲∝撫縺・※縺ｻ縺励＞縲・/span>`;
   }catch(e){stopRec()}
 };
 // preload voices
@@ -303,3 +299,4 @@ if('speechSynthesis' in window)speechSynthesis.getVoices();
 </script>
 </body>
 </html>
+
