@@ -1,6 +1,3 @@
-Exit code: 0
-Wall time: 0.8 seconds
-Output:
 export default async function handler(request, response) {
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST');
@@ -9,7 +6,7 @@ export default async function handler(request, response) {
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return response.status(500).json({
-      error: 'ANTHROPIC_API_KEY 縺祁ercel縺ｫ險ｭ螳壹＆繧後※縺・∪縺帙ｓ縲・,
+      error: 'ANTHROPIC_API_KEY がVercelに設定されていません。',
     });
   }
 
@@ -45,7 +42,6 @@ export default async function handler(request, response) {
     return response.status(200).json({ content: payload.content ?? [] });
   } catch (error) {
     console.error('Anthropic request failed:', error);
-    return response.status(502).json({ error: 'Anthropic API 縺ｫ謗･邯壹〒縺阪∪縺帙ｓ縺ｧ縺励◆縲・ });
+    return response.status(502).json({ error: 'Anthropic API に接続できませんでした。' });
   }
 }
-
